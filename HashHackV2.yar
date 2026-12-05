@@ -97,19 +97,20 @@ rule Java_JNIC_StringBlob_Pkg
         note        = "Indicates the JNIC-style protector with this blob layout; correlate with behavioral rule before verdict"
 
     strings:
-        $pkg  = "dev/jnic/core/"     ascii
+        $pkg  = "dev/jnic/core/"     ascii    // stage-1 config store package
+        $pkg2 = "dev/jnic/rt/"       ascii    // stage-2 config store package
         $d1   = "_D1"                ascii
         $d2   = "_D2"                ascii
-        $rpc  = "rpcCount"           ascii    // Strings helper used by RPCHelper.buildClients()
+        $rpc  = "rpcCount"           ascii    // Strings helper used by stage-1 RPCHelper
 
     condition:
         filesize < 10000000
-        and $pkg
+        and 1 of ($pkg, $pkg2)
         and 2 of ($d1, $d2, $rpc)
 }
 
 /* -------------------------------------------------------------------------
-   Rule 4 — exact sample match
+   Rule 4 — exact stage-1 sample match
    ------------------------------------------------------------------------- */
 
 rule HashHackV2_Sample_Exact
@@ -124,4 +125,129 @@ rule HashHackV2_Sample_Exact
     condition:
         filesize == 41557
         and hash.sha256(0, filesize) == "7ded233b500e18d3147cb532978b51612588a5f0189d03b14bec66200314e559"
+}
+
+/* =========================================================================
+   STAGE 2 RULES (recovered from https://c2.hashhack.pl/files/jar/module,
+   AES-256-GCM decrypted; RAT package dev.jnic.rt, Java 21 class files)
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   Rule 5 — stage-2 RAT module jar (raw jar; zip entry names are plaintext)
+   ------------------------------------------------------------------------- */
+
+rule HashHackV2_Stage2_Jar
+{
+    meta:
+        author      = "static analysis of HashHackV2 stage 2"
+        date        = "2026-12-06"
+        description = "HashHackV2 stage-2 RAT module jar (dev.jnic.rt) — screen feed, shell, keylog, miner"
+        family      = "HashHackV2"
+        severity    = "critical"
+        reference   = "sha256 6430e5cd72e0ae095445059ded023b1b07448476c6ac137b9e791b3d2ac40aa9"
+
+    strings:
+        $p_main  = "dev/jnic/rt/Main.class"          ascii
+        $p_strs  = "dev/jnic/rt/Strings.class"       ascii
+        $p_cs    = "dev/jnic/rt/CookieStealer.class" ascii
+        $p_ws    = "dev/jnic/rt/WalletStealer.class" ascii
+
+    condition:
+        uint16(0) == 0x4B50          // "PK" zip magic
+        and filesize < 2000000
+        and all of them
+}
+
+/* -------------------------------------------------------------------------
+   Rule 6 — stage-2 orchestrator/stealer class files (extracted classes)
+   Strings verified against shipped constant pools (config strings are
+   JNIC-blob-encrypted, these code strings are not).
+   ------------------------------------------------------------------------- */
+
+rule HashHackV2_Stage2_PayloadClass
+{
+    meta:
+        author      = "static analysis of HashHackV2 stage 2"
+        date        = "2026-12-06"
+        description = "HashHackV2 stage-2 RAT class (dev.jnic.rt) — orchestrator or stealer"
+        family      = "HashHackV2"
+        severity    = "critical"
+        reference   = "sha256 6430e5cd72e0ae095445059ded023b1b07448476c6ac137b9e791b3d2ac40aa9"
+
+    strings:
+        $th_feed   = "HashHack-Feed"                     ascii   // rt.Main thread names
+        $th_stage3 = "HashHack-Stage3"                   ascii
+        $th_stage4 = "HashHack-Stage4"                   ascii
+        $jar       = "hashhack.jar"                      ascii   // persistent copy name
+        $task      = "JNIC Core"                         ascii   // scheduled task / startup bat
+        $pool      = "pool.hashvault.pro:80"             ascii   // default Monero pool
+        $xmrig     = "--cpu-max-threads-hint"            ascii   // XMRig launch flags
+        $s3entry   = "com.hashhack.stage3.Entry"         ascii   // stage-3 entrypoint
+        $entry2    = "com.hashhack.stage2.Main"          ascii   // manifest/glue reference
+        $ps_swap   = "Get-CimInstance Win32_Process"      ascii   // persist/swap PowerShell
+        $appbound  = "app_bound_encrypted_key"           ascii   // CookieStealer key names
+        $mmext     = "nkbihfbeogaeaoehlefnkodbefgpgjnn"  ascii   // MetaMask extension id
+        $hhkeys    = "hh_keys.txt"                       ascii   // SYSTEM-dumped key file
+        $hkrun     = "CurrentVersion\\Run"               ascii   // persistence registry path
+        $api_up    = "api/upload?campaign="              ascii   // exfil endpoint (Main/Wallet/Electron)
+        $api_ck    = "api/cookies?campaign="             ascii   // cookie/token endpoint (Cookie/Electron)
+        $chrome    = "Google\\Chrome\\User Data"         ascii
+        $discord   = "discordcanary"                     ascii
+        $geckodb   = "cookies.sqlite"                    ascii
+        $ldb       = "Local Storage\\leveldb"            ascii   // Electron app storage (Discord etc.)
+
+    condition:
+        uint32(0) == 0xBEBAFECA          // Java class magic CAFEBABE
+        and filesize < 1000000
+        and 3 of ($th_feed, $th_stage3, $th_stage4, $jar, $task, $pool, $xmrig, $s3entry,
+                  $entry2, $ps_swap, $appbound, $mmext, $hhkeys, $hkrun, $api_up, $api_ck,
+                  $chrome, $discord, $geckodb, $ldb)
+}
+
+/* -------------------------------------------------------------------------
+   Rule 7 — dropped helper scripts (Keylog/Media/Elevator/CookieStealer artifacts)
+   Targets %TEMP%\hh_keylog.ps1, hh_cam.ps1, hh_keys.ps1, hh-elev-*.inf/.cmd,
+   C:\ProgramData\hh_keys.txt and similar droppings.
+   ------------------------------------------------------------------------- */
+
+rule HashHackV2_Stage2_DroppedScripts
+{
+    meta:
+        author      = "static analysis of HashHackV2 stage 2"
+        date        = "2026-12-06"
+        description = "HashHackV2 stage-2 dropped PowerShell/INF artifacts (keylogger, webcam, UAC bypass, key dump)"
+        family      = "HashHackV2"
+        severity    = "high"
+
+    strings:
+        $kl_ps    = "hh_keylog.ps1"                          ascii
+        $kl_api   = "GetAsyncKeyState"                       ascii
+        $kl_tag   = "'K:' + $out"                            ascii   // keystroke line format in hh_keylog.ps1
+        $cam_api  = "CapturePhotoToStorageFileAsync"         ascii   // WinRT webcam capture script
+        $cam_mc   = "Windows.Media.Capture.MediaCapture"     ascii
+        $inf_sec  = "RunPreSetupCommandsSection"             ascii   // CMSTP auto-elevate INF
+        $keys_out = "hh_keys.txt"                            ascii
+        $keys_sc  = "schtasks /create /tn hhkeys"             ascii
+
+    condition:
+        filesize < 100000
+        and 2 of ($kl_ps, $kl_api, $kl_tag, $cam_api, $cam_mc, $inf_sec, $keys_out, $keys_sc)
+}
+
+/* -------------------------------------------------------------------------
+   Rule 8 — exact stage-2 module match
+   ------------------------------------------------------------------------- */
+
+rule HashHackV2_Stage2_Sample_Exact
+{
+    meta:
+        author      = "static analysis of HashHackV2 stage 2"
+        date        = "2026-12-06"
+        description = "Exact match for the decrypted stage-2 RAT module jar served by files/jar/module"
+        family      = "HashHackV2"
+        severity    = "critical"
+
+    condition:
+        filesize == 93935
+        and hash.sha256(0, filesize) == "6430e5cd72e0ae095445059ded023b1b07448476c6ac137b9e791b3d2ac40aa9"
 }

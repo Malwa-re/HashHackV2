@@ -1,0 +1,32 @@
+# HashHack stage-2 package - SHA-256 manifest
+# Format: <sha256>  <relative-path>  (two-space separator)
+# Class files listed: 25 (incl. nested/inner classes), shipped under extracted/
+# Samples: samples/stage2.jar (93,935 B, decrypted) | samples/stage2_blob.bin (93,963 B, encrypted as served)
+# Verify everything with:  python3 verify_hashes.py   (or sha256sum -c SHA256SUMS.txt)
+9e181a2cfb2ffe99aaecbac5779d0cb6ddee1b6fb057bacc8f4bd90bb9654fb3  extracted/dev/jnic/rt/ClipboardSync.class
+8130cab7c134f3c3ca48606833605f20245db1ec36fcfac9001dc6d368ac5706  extracted/dev/jnic/rt/CookieStealer$Chromium.class
+db7751cd26e38615b75b403ce7911c10c26b0ebf36198a9e7f2d7e4a4d711668  extracted/dev/jnic/rt/CookieStealer$Gecko.class
+7d20e23774cd037a142cf5873116de0ad7985aa7e453aa43be490dc6af03b633  extracted/dev/jnic/rt/CookieStealer$Keys.class
+54a0b5a1ccd8bb6c012395f90544b648214baa95738c3a4459de01df82020c89  extracted/dev/jnic/rt/CookieStealer$MiniSqlite.class
+af50e4a5fe153bfe8a733bb349e6f324ea6802161a07256930831188d369e23b  extracted/dev/jnic/rt/CookieStealer$RowVisitor.class
+e370b18d7585647124e445f1ab703123e8e25756eecbc309bf75bd21a0737439  extracted/dev/jnic/rt/CookieStealer.class
+9665c5e0862ce2f2ddbc4ac5ec574be0349bdcd6e19d875bbf2a2d08ba98f3ef  extracted/dev/jnic/rt/Crypto.class
+7ef44277874f6ee977bac75162cf4636622410ab39dd653ee843f540c24da270  extracted/dev/jnic/rt/ElectronStealer$App.class
+fb3337059764dc2a2843e4b86c87c4e20ca3cb09f696ab50f757d1fc2e97fb0f  extracted/dev/jnic/rt/ElectronStealer.class
+64795290c4cd4a713bcd508eb0c9a735963b942d1e168234c4955971a8004b2d  extracted/dev/jnic/rt/Elevator.class
+915429be5fd328db3f64392dea34cb1a8ba94df5b22ec17d2bb834ec2858ba7e  extracted/dev/jnic/rt/Features.class
+67b12575e4fd79c895f62eaebfcdb7cbaae0a184fb3cd754da117422c8d769ff  extracted/dev/jnic/rt/Fs.class
+0938b3b06985159fc9b2d1bf70ab88f572647db0178b4bde0edf32d8d7982f78  extracted/dev/jnic/rt/Keylog.class
+e6031043607171adedb3513b40f76c86f85317a649acb86986573cfcf6164305  extracted/dev/jnic/rt/Main.class
+c76101b6bcba2965e8f6c6b3e91ab57be02bcdb5ec3791b453bf5eb972f7a9eb  extracted/dev/jnic/rt/Media$MicWorker.class
+f4b2c86b4453bfd8b93ea2144955be1e737d8e2988a74260874b1254a4e60421  extracted/dev/jnic/rt/Media.class
+3609b643d61f7c0643f9b1d6c2fa00e36078e95c26fa7f295732d6618bb257c0  extracted/dev/jnic/rt/MemoryClassLoader.class
+6e0745f76127996361a6b28fbd5442445c5f6fe38fe898bd1e5ccf02b4f7299f  extracted/dev/jnic/rt/Obf.class
+7ccb34bca1fa4fb182f4d7e0cee5fcc4bb72e925e56c7ddad4d9d1ddf28eb821  extracted/dev/jnic/rt/Recon.class
+01dae672b4e399b9120016a5e3ccfadf396494c08885f9c7950b83bec28132ef  extracted/dev/jnic/rt/Recorder$AviWriter.class
+c3d813840bd61382a27a47d371d81ea2a9c0b56cacc7b7c46c4fe0818b855f08  extracted/dev/jnic/rt/Recorder.class
+15cf65cd71952b968adf9a02c70cc456f5427ec1e39663fa9f2631f59ac21d25  extracted/dev/jnic/rt/Strings.class
+421e65dfc00a5ac067f29a02d5e53419e124c9c539dda4b8feae4c82f631f680  extracted/dev/jnic/rt/WalletStealer$Target.class
+ef57691785ad1f28014f841213f4230d3d6cd433485379a9d3522653f442ff86  extracted/dev/jnic/rt/WalletStealer.class
+6430e5cd72e0ae095445059ded023b1b07448476c6ac137b9e791b3d2ac40aa9  samples/stage2.jar
+fc28cc2bf889159a0919562ec8c747cbaf45e243e0b1f901d1596837464f7af9  samples/stage2_blob.bin
